@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>WristCandy - Admin Panel</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: #1a1a1a;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            color: #d4af37; /* Gold color for logo icon */
+        }
+
+        /* Admin Panel Styles */
+        .admin-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .section-header h3 {
+            font-size: 2rem;
+            font-weight: 400;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+            position: relative;
+        }
+
+        .section-header h3::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 2px;
+            background-color: #d4af37;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .admin-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #d4af37;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #c19b2e;
+        }
+
+        /* Image Preview Styles */
+        .image-preview-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            border: 1px dashed #ddd;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-container input[type="file"] {
+            font-size: 100px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Product List Styles */
+        .product-list {
+            margin-top: 3rem;
+        }
+
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .product-table th, .product-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .product-table th {
+            background-color: #f9f9f9;
+            font-weight: 500;
+        }
+
+        .thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #666;
+            margin-right: 0.5rem;
+        }
+
+        .action-btn:hover {
+            color: #d4af37;
+        }
+
+        .status-msg {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .image-preview-container {
+                flex-direction: column;
+            }
+            
+            .image-preview {
+                width: 100%;
+                height: 200px;
+            }
+        }
+    </style>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    
+    <!-- AWS SDK -->
+    <script src="https://sdk.amazonaws.com/js/aws-sdk-2.1386.0.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-watch"></i>
+                WristCandy Admin
+            </a>
+            <nav>
+                <a href="index.html" style="color: #d4af37; margin-left: 20px;">
+                    <i class="fas fa-home"></i> Back to Website
+                </a>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <div class="admin-container">
+            <div class="section-header">
+                <h3>Product Management</h3>
+            </div>
+            
+            <div class="admin-card">
+                <div id="status-message" style="display: none;"></div>
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="productCategory">Product Category</label>
+                        <select class="form-control" id="productCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="homeproducts">Featured (Home)</option>
+                            <option value="male">Men</option>
+                            <option value="female">Women</option>
+                            <option value="unisex">Unisex</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productId">Product ID</label>
+                        <input type="text" class="form-control" id="productId" placeholder="e.g. rolex-submariner-001" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productName">Product Name</label>
+                        <input type="text" class="form-control" id="productName" placeholder="e.g. Rolex Submariner" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productPrice">Price</label>
+                        <input type="text" class="form-control" id="productPrice" placeholder="e.g. Rs.7,50,000/-" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="productDescription">Description</label>
+                        <textarea class="form-control" id="productDescription" rows="3" placeholder="Product description..." required></textarea>
+                    </div>
+                    
+                    <!-- Additional Product Specifications -->
+                    <div class="section-subheader" style="margin-top: 2rem; margin-bottom: 1rem;">
+                        <h4>Product Specifications</h4>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productBrand">Brand</label>
+                            <input type="text" class="form-control" id="productBrand" placeholder="e.g. Rolex, Seiko, Casio">
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productStrapMaterial">Strap Material</label>
+                            <input type="text" class="form-control" id="productStrapMaterial" placeholder="e.g. Leather, Stainless Steel, Rubber">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productDialSize">Dial Size</label>
+                            <input type="text" class="form-control" id="productDialSize" placeholder="e.g. 40mm, 42mm, 36mm">
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productDialColor">Dial Color</label>
+                            <input type="text" class="form-control" id="productDialColor" placeholder="e.g. Black, Blue, Silver">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productOperatingSystem">Operating System</label>
+                            <select class="form-control" id="productOperatingSystem">
+                                <option value="">Select Operating System</option>
+                                <option value="Automatic">Automatic</option>
+                                <option value="Quartz">Quartz</option>
+                                <option value="Tachyameter">Tachyameter</option>
+                                <option value="Mechanical">Mechanical</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productWeight">Weight</label>
+                            <input type="text" class="form-control" id="productWeight" placeholder="e.g. 150g, 180g">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productGlassMaterial">Glass Material</label>
+                            <select class="form-control" id="productGlassMaterial">
+                                <option value="">Select Glass Material</option>
+                                <option value="Sapphire">Sapphire</option>
+                                <option value="Crystal">Crystal</option>
+                                <option value="Mineral">Mineral</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productUses">Uses</label>
+                            <select class="form-control" id="productUses">
+                                <option value="">Select Use Case</option>
+                                <option value="Luxury">Luxury</option>
+                                <option value="Personal">Personal</option>
+                                <option value="Casual">Casual</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productWaterResistance">Water Resistance</label>
+                            <select class="form-control" id="productWaterResistance">
+                                <option value="">Select Water Resistance</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="flex: 1; min-width: 250px;">
+                            <label for="productWarranty">Warranty</label>
+                            <select class="form-control" id="productWarranty">
+                                <option value="">Select Warranty Period</option>
+                                <option value="2 Years">2 Years</option>
+                                <option value="3 Years">3 Years</option>
+                                <option value="5 Years">5 Years</option>
+                                <option value="International Lifetime">International Lifetime</option>
+                                <option value="No Warranty">No Warranty</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Product Images</label>
+                        <p style="margin-bottom: 0.5rem; color: #666;">Upload 3 images for the product (front, side, back views)</p>
+                        
+                        <div class="image-preview-container">
+                            <div>
+                                <div class="image-preview" id="preview1">
+                                    <i class="fas fa-image" style="font-size: 2rem; color: #ddd;"></i>
+                                </div>
+                                <div class="file-input-container" style="margin-top: 0.5rem;">
+                                    <span class="upload-btn">
+                                        <i class="fas fa-upload"></i> Image 1
+                                    </span>
+                                    <input type="file" id="image1" accept="image/*" required>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="image-preview" id="preview2">
+                                    <i class="fas fa-image" style="font-size: 2rem; color: #ddd;"></i>
+                                </div>
+                                <div class="file-input-container" style="margin-top: 0.5rem;">
+                                    <span class="upload-btn">
+                                        <i class="fas fa-upload"></i> Image 2
+                                    </span>
+                                    <input type="file" id="image2" accept="image/*" required>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="image-preview" id="preview3">
+                                    <i class="fas fa-image" style="font-size: 2rem; color: #ddd;"></i>
+                                </div>
+                                <div class="file-input-container" style="margin-top: 0.5rem;">
+                                    <span class="upload-btn">
+                                        <i class="fas fa-upload"></i> Image 3
+                                    </span>
+                                    <input type="file" id="image3" accept="image/*" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Product
+                    </button>
+                </form>
+            </div>
+            
+            <div class="product-list">
+                <div class="section-header">
+                    <h3>Product List</h3>
+                </div>
+                
+                <div class="admin-card">
+                    <div class="form-group">
+                        <label for="filterCategory">Filter by Category</label>
+                        <select class="form-control" id="filterCategory">
+                            <option value="all">All Categories</option>
+                            <option value="homeproducts">Featured (Home)</option>
+                            <option value="male">Men</option>
+                            <option value="female">Women</option>
+                            <option value="unisex">Unisex</option>
+                        </select>
+                    </div>
+                    
+                    <div id="productTableContainer">
+                        <table class="product-table" id="productTable">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Brand</th>
+                                    <th>Category</th>
+                                    <th>Operating System</th>
+                                    <th>Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody">
+                                <!-- Products will be dynamically loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="admin.js"></script>
+</body>
+</html> 

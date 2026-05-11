@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>WristCandy - My Orders</title>
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            color: #d4af37; /* Gold color for logo icon */
+        }
+
+        nav ul {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        nav ul li a {
+            font-weight: 500;
+            padding: 0.5rem 0;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        nav ul li a:hover {
+            color: #d4af37;
+        }
+
+        nav ul li a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: #d4af37;
+            transition: width 0.3s;
+        }
+
+        nav ul li a:hover::after {
+            width: 100%;
+        }
+
+        .mobile-nav-toggle {
+            display: none;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .auth-link {
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .auth-link:hover {
+            color: #d4af37;
+        }
+
+        .welcome-user {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .user-name {
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            color: #666;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .logout-btn:hover {
+            color: #d4af37;
+        }
+
+        .cart-icon {
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #d4af37;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Page Specific Styles */
+        .orders-container {
+            max-width: 1000px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 2rem;
+            font-weight: 400;
+            position: relative;
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            width: 50px;
+            height: 2px;
+            background-color: #d4af37;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .no-orders {
+            text-align: center;
+            padding: 3rem;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .no-orders i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .no-orders h3 {
+            margin-bottom: 1rem;
+            font-weight: 400;
+            color: #666;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .order-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background-color: #f9f9f9;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-date {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .order-status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-processing {
+            background-color: #fff8e1;
+            color: #ff8f00;
+        }
+
+        .status-shipped {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-delivered {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .status-cancelled {
+            background-color: #fcebe9;
+            color: #e53935;
+        }
+
+        .order-body {
+            padding: 1.5rem;
+        }
+
+        .order-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .order-info-item {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .order-info-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .order-info-value {
+            font-weight: 500;
+        }
+
+        .order-products {
+            margin-top: 1.5rem;
+            border-top: 1px solid #eee;
+            padding-top: 1.5rem;
+        }
+
+        .order-products-title {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .order-product-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .order-product {
+            display: flex;
+            align-items: center;
+        }
+
+        .order-product-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-right: 1rem;
+        }
+
+        .order-product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .order-product-details {
+            flex: 1;
+        }
+
+        .order-product-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .order-product-price {
+            color: #d4af37;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .order-product-quantity {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .order-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .order-action-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .view-details-btn {
+            background-color: #f0f0f0;
+            color: #333;
+            margin-right: 0.5rem;
+        }
+
+        .view-details-btn:hover {
+            background-color: #e0e0e0;
+        }
+
+        .track-order-btn {
+            background-color: #1a1a1a;
+            color: white;
+        }
+
+        .track-order-btn:hover {
+            background-color: #333;
+        }
+
+        /* Order Details Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1001;
+            overflow-y: auto;
+            padding: 2rem 0;
+        }
+
+        .modal-content {
+            background-color: white;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #333;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .order-detail-section {
+            margin-bottom: 2rem;
+        }
+
+        .order-detail-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .order-detail-row {
+            display: flex;
+            margin-bottom: 0.75rem;
+        }
+
+        .order-detail-label {
+            width: 180px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .order-detail-value {
+            flex: 1;
+        }
+
+        .order-timeline {
+            margin-top: 2rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .timeline-item:not(:last-child)::before {
+            content: '';
+            position: absolute;
+            top: 24px;
+            left: 12px;
+            width: 2px;
+            height: calc(100% + 1.5rem);
+            background-color: #eee;
+            z-index: 0;
+        }
+
+        .timeline-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #d4af37;
+            margin-right: 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-date {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-description {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Continue Shopping Button */
+        .continue-shopping {
+            display: inline-block;
+            background-color: #d4af37;
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-weight: 500;
+            margin-top: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .continue-shopping:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Loading State */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            color: #d4af37;
+            margin-bottom: 1rem;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            background-color: #1a1a1a;
+            color: white;
+            padding: 4rem 1rem 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-column h4 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .footer-column h4::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 30px;
+            height: 2px;
+            background-color: #d4af37;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-column ul li a {
+            color: rgba(255,255,255,0.7);
+            transition: color 0.3s;
+        }
+
+        .footer-column ul li a:hover {
+            color: #d4af37;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 36px;
+            height: 36px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .social-links a:hover {
+            background-color: #d4af37;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            nav ul {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 250px;
+                height: 100vh;
+                background-color: white;
+                flex-direction: column;
+                padding: 4rem 2rem 2rem;
+                transition: right 0.3s;
+                z-index: 100;
+                box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            }
+
+            nav ul.active {
+                right: 0;
+            }
+
+            .mobile-nav-toggle {
+                display: block;
+                z-index: 200;
+            }
+
+            .close-menu {
+                position: absolute;
+                top: 1rem;
+                right: 1rem;
+            }
+            
+            .order-products-title {
+                margin-bottom: 1rem;
+            }
+
+            .order-product-list {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+        }
+    </style>
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-watch"></i>
+                WristCandy
+            </a>
+            <button class="mobile-nav-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            <nav>
+                <ul>
+                    <li><a href="male.html">Men</a></li>
+                    <li><a href="female.html">Women</a></li>
+                    <li><a href="unisex.html">Unisex</a></li>
+                    <li><a href="brands.html">Brands</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                    <button class="mobile-nav-toggle close-menu">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </ul>
+            </nav>
+            <div class="user-controls">
+                <a href="login.html" class="auth-link" id="login-link">Login</a>
+                <div class="welcome-user" id="user-welcome">
+                    <span class="user-name" id="user-name">John</span>
+                    <span class="logout-btn" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </span>
+                </div>
+                <a href="cart.html" class="cart-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-count">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+    
+    <main>
+        <div class="orders-container">
+            <h2 class="page-title">My Orders</h2>
+            
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner"></i>
+                <p>Loading your orders...</p>
+            </div>
+            
+            <div class="no-orders" id="no-orders" style="display: none;">
+                <i class="fas fa-box-open"></i>
+                <h3>You haven't placed any orders yet</h3>
+                <p>Explore our collections and find your perfect timepiece.</p>
+                <a href="index.html" class="continue-shopping">Start Shopping</a>
+            </div>
+            
+            <div class="order-list" id="order-list" style="display: none;">
+                <!-- Orders will be dynamically added here -->
+            </div>
+        </div>
+        
+        <!-- Order Details Modal -->
+        <div class="modal" id="order-details-modal">
+            <div class="modal-content">
+                <span class="modal-close" id="modal-close">&times;</span>
+                <div class="modal-header">
+                    <h2 class="modal-title">Order Details</h2>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- Order details will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h4>Shop</h4>
+                <ul>
+                    <li><a href="male.html">Men's Watches</a></li>
+                    <li><a href="female.html">Women's Watches</a></li>
+                    <li><a href="unisex.html">Unisex Collections</a></li>
+                    <li><a href="new-arrivals.html">New Arrivals</a></li>
+                    <li><a href="best-sellers.html">Best Sellers</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>About Us</h4>
+                <ul>
+                    <li><a href="our-story.html">Our Story</a></li>
+                    <li><a href="craftsmanship.html">Craftsmanship</a></li>
+                    <li><a href="sustainability.html">Sustainability</a></li>
+                    <li><a href="testimonials.html">Testimonials</a></li>
+                    <li><a href="press.html">Press</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Customer Service</h4>
+                <ul>
+                    <li><a href="contact.html">Contact Us</a></li>
+                    <li><a href="shipping.html">Shipping & Returns</a></li>
+                    <li><a href="warranty.html">Warranty Information</a></li>
+                    <li><a href="faq.html">FAQs</a></li>
+                    <li><a href="size-guide.html">Size Guide</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Follow Us</h4>
+                <p>Connect with us on social media for exclusive content and updates.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-pinterest"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>&copy; <span id="current-year">2023</span> WristCandy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="config.js"></script>
+    <script>
+        // Firebase configuration
+        const firebaseConfig = window.WRISTCANDY_CONFIG && window.WRISTCANDY_CONFIG.FIREBASE;
+        if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+            throw new Error('Missing Firebase web config. Run npm run build in client or set the Firebase environment variables.');
+        }
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // DOM Elements
+        const cartCount = document.querySelector('.cart-count');
+        const loginLink = document.getElementById('login-link');
+        const userWelcome = document.getElementById('user-welcome');
+        const userName = document.getElementById('user-name');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loadingElement = document.getElementById('loading');
+        const noOrdersElement = document.getElementById('no-orders');
+        const orderListElement = document.getElementById('order-list');
+        const orderDetailsModal = document.getElementById('order-details-modal');
+        const modalClose = document.getElementById('modal-close');
+        const modalBody = document.getElementById('modal-body');
+
+        // Check authentication state
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                // User is signed in
+                currentUser = user;
+                loginLink.style.display = 'none';
+                userWelcome.style.display = 'flex';
+                
+                // Get user's name from Firestore
+                db.collection('users').doc(user.uid).get()
+                    .then(doc => {
+                        if (doc.exists && doc.data().name) {
+                            userName.textContent = doc.data().name.split(' ')[0]; // Show first name only
+                        } else {
+                            userName.textContent = user.email.split('@')[0]; // Use email username if name not available
+                        }
+                    });
+                
+                // Update cart count
+                updateCartCount(user.uid);
+                
+                // Load user's orders
+                loadUserOrders(user.uid);
+            } else {
+                // User is signed out, redirect to login
+                window.location.href = 'login.html?redirect=orders.html';
+            }
+        });
+
+        // Update cart count from Firestore
+        async function updateCartCount(userId) {
+            try {
+                const cartSnapshot = await db.collection('users').doc(userId)
+                    .collection('cartProducts').get();
+                
+                cartCount.textContent = cartSnapshot.size.toString();
+            } catch (error) {
+                console.error('Error updating cart count:', error);
+            }
+        }
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', () => {
+            auth.signOut().then(() => {
+                // Redirect to home page after logout
+                window.location.href = 'index.html';
+            });
+        });
+
+        // Load user's orders from Firestore
+        async function loadUserOrders(userId) {
+            try {
+                // First, check if user has any orders
+                const userOrdersSnapshot = await db.collection('users').doc(userId)
+                    .collection('orders').orderBy('createdAt', 'desc').get();
+                
+                // Hide loading indicator
+                loadingElement.style.display = 'none';
+                
+                if (userOrdersSnapshot.empty) {
+                    // No orders found
+                    noOrdersElement.style.display = 'block';
+                    return;
+                }
+                
+                // Show order list
+                orderListElement.style.display = 'flex';
+                orderListElement.innerHTML = '';
+                
+                // Process each order
+                const orderPromises = userOrdersSnapshot.docs.map(async (doc) => {
+                    const userOrder = doc.data();
+                    const orderId = doc.id;
+                    
+                    // Get detailed order info from main orders collection
+                    try {
+                        const orderDoc = await db.collection('orders').doc(orderId).get();
+                        
+                        if (orderDoc.exists) {
+                            const orderData = orderDoc.data();
+                            return { id: orderId, ...orderData };
+                        }
+                        
+                        // If detailed order not found, still show basic info
+                        return { 
+                            id: orderId, 
+                            createdAt: userOrder.createdAt,
+                            orderStatus: userOrder.orderStatus,
+                            total: userOrder.total
+                        };
+                    } catch (error) {
+                        console.error(`Error loading detailed order ${orderId}:`, error);
+                        // Return basic info on error
+                        return { 
+                            id: orderId, 
+                            createdAt: userOrder.createdAt,
+                            orderStatus: userOrder.orderStatus,
+                            total: userOrder.total
+                        };
+                    }
+                });
+                
+                // Wait for all order data to be fetched
+                const orders = await Promise.all(orderPromises);
+                
+                // Render orders
+                orders.forEach(order => {
+                    const orderElement = createOrderElement(order);
+                    orderListElement.appendChild(orderElement);
+                });
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                
+                // Show error message
+                loadingElement.style.display = 'none';
+                orderListElement.style.display = 'block';
+                orderListElement.innerHTML = `
+                    <div style="text-align: center; padding: 2rem; color: #e53935;">
+                        <i class="fas fa-exclamation-circle" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <h3>Error Loading Orders</h3>
+                        <p>There was a problem loading your orders. Please try again later.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Create an order element for display
+        function createOrderElement(order) {
+            const orderElement = document.createElement('div');
+            orderElement.className = 'order-card';
+            
+            // Format date
+            const orderDate = order.createdAt ? 
+                new Date(order.createdAt.toDate()).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                }) : 'N/A';
+            
+            // Create status element with appropriate class
+            const statusClass = `status-${order.orderStatus ? order.orderStatus.toLowerCase() : 'processing'}`;
+            
+            // Create order header
+            const orderHeader = document.createElement('div');
+            orderHeader.className = 'order-header';
+            orderHeader.innerHTML = `
+                <div>
+                    <div><strong>Order #${order.id.slice(0, 8).toUpperCase()}</strong></div>
+                    <div class="order-date">Placed on ${orderDate}</div>
+                </div>
+                <div class="order-status ${statusClass}">${order.orderStatus || 'Processing'}</div>
+            `;
+            
+            // Create order body
+            const orderBody = document.createElement('div');
+            orderBody.className = 'order-body';
+            
+            // Order info section
+            const orderInfo = document.createElement('div');
+            orderInfo.className = 'order-info';
+            
+            // Items info
+            const itemsInfo = document.createElement('div');
+            itemsInfo.className = 'order-info-item';
+            itemsInfo.innerHTML = `
+                <div class="order-info-label">Items</div>
+                <div class="order-info-value">${order.orderItems ? order.orderItems.length : (order.items || 'N/A')}</div>
+            `;
+            orderInfo.appendChild(itemsInfo);
+            
+            // Total info
+            const totalInfo = document.createElement('div');
+            totalInfo.className = 'order-info-item';
+            totalInfo.innerHTML = `
+                <div class="order-info-label">Total</div>
+                <div class="order-info-value">${formatCurrency(order.total)}</div>
+            `;
+            orderInfo.appendChild(totalInfo);
+            
+            // Shipping info
+            if (order.shippingAddress) {
+                const addressParts = [
+                    order.shippingAddress.address,
+                    order.shippingAddress.city,
+                    order.shippingAddress.state,
+                    order.shippingAddress.pincode
+                ].filter(Boolean);
+                
+                const shippingInfo = document.createElement('div');
+                shippingInfo.className = 'order-info-item';
+                shippingInfo.innerHTML = `
+                    <div class="order-info-label">Shipping Address</div>
+                    <div class="order-info-value">${addressParts.join(', ')}</div>
+                `;
+                orderInfo.appendChild(shippingInfo);
+            }
+            
+            orderBody.appendChild(orderInfo);
+            
+            // Add products section if available
+            if (order.orderItems && order.orderItems.length > 0) {
+                const productsSection = document.createElement('div');
+                productsSection.className = 'order-products';
+                productsSection.innerHTML = `
+                    <div class="order-products-title">Products</div>
+                    <div class="order-product-list"></div>
+                `;
+                
+                const productList = productsSection.querySelector('.order-product-list');
+                
+                // Add up to 3 products for preview
+                order.orderItems.slice(0, 3).forEach(item => {
+                    const productElement = document.createElement('div');
+                    productElement.className = 'order-product';
+                    productElement.innerHTML = `
+                        <div class="order-product-image">
+                            <img src="${item.image}" alt="${item.name}">
+                        </div>
+                        <div class="order-product-details">
+                            <div class="order-product-name">${item.name}</div>
+                            <div class="order-product-price">${formatCurrency(item.price)}</div>
+                            <div class="order-product-quantity">Qty: ${item.quantity}</div>
+                        </div>
+                    `;
+                    productList.appendChild(productElement);
+                });
+                
+                // Add message if there are more products
+                if (order.orderItems.length > 3) {
+                    const moreProducts = document.createElement('div');
+                    moreProducts.style.marginTop = '0.5rem';
+                    moreProducts.style.fontSize = '0.9rem';
+                    moreProducts.style.color = '#666';
+                    moreProducts.innerHTML = `+ ${order.orderItems.length - 3} more products`;
+                    productList.appendChild(moreProducts);
+                }
+                
+                orderBody.appendChild(productsSection);
+            }
+            
+            // Add actions
+            const orderActions = document.createElement('div');
+            orderActions.className = 'order-actions';
+            orderActions.innerHTML = `
+                <button class="order-action-btn view-details-btn" data-order-id="${order.id}">
+                    View Details
+                </button>
+                <button class="order-action-btn track-order-btn" data-order-id="${order.id}">
+                    Track Order
+                </button>
+            `;
+            orderBody.appendChild(orderActions);
+            
+            // Assemble order card
+            orderElement.appendChild(orderHeader);
+            orderElement.appendChild(orderBody);
+            
+            // Add event listeners
+            const viewDetailsBtn = orderActions.querySelector('.view-details-btn');
+            viewDetailsBtn.addEventListener('click', () => showOrderDetails(order));
+            
+            const trackOrderBtn = orderActions.querySelector('.track-order-btn');
+            trackOrderBtn.addEventListener('click', () => showOrderDetails(order, 'tracking'));
+            
+            return orderElement;
+        }
+
+        // Format currency
+        function formatCurrency(value) {
+            if (typeof value !== 'number') {
+                try {
+                    value = parseFloat(value.replace(/[^0-9.-]+/g, ''));
+                } catch (error) {
+                    value = 0;
+                }
+            }
+            return '₹' + value.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+
+        // Show order details in modal
+        function showOrderDetails(order, activeTab = 'details') {
+            // Populate modal with order details
+            modalBody.innerHTML = '';
+            
+            // Format creation date
+            const orderDate = order.createdAt ? 
+                new Date(order.createdAt.toDate()).toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }) : 'N/A';
+            
+            // Order overview section
+            const overviewSection = document.createElement('div');
+            overviewSection.className = 'order-detail-section';
+            overviewSection.innerHTML = `
+                <h3 class="order-detail-title">Order Overview</h3>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Order Number:</div>
+                    <div class="order-detail-value">${order.id}</div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Order Date:</div>
+                    <div class="order-detail-value">${orderDate}</div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Order Status:</div>
+                    <div class="order-detail-value">
+                        <span class="order-status status-${order.orderStatus ? order.orderStatus.toLowerCase() : 'processing'}">
+                            ${order.orderStatus || 'Processing'}
+                        </span>
+                    </div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Payment Method:</div>
+                    <div class="order-detail-value">${order.paymentMethod || 'Cash on Delivery'}</div>
+                </div>
+                <div class="order-detail-row">
+                    <div class="order-detail-label">Payment Status:</div>
+                    <div class="order-detail-value">${order.paymentStatus || 'Pending'}</div>
+                </div>
+            `;
+            modalBody.appendChild(overviewSection);
+            
+            // Shipping address section
+            if (order.shippingAddress) {
+                const addressSection = document.createElement('div');
+                addressSection.className = 'order-detail-section';
+                addressSection.innerHTML = `
+                    <h3 class="order-detail-title">Shipping Address</h3>
+                    <div class="order-detail-row">
+                        <div class="order-detail-label">Name:</div>
+                        <div class="order-detail-value">${order.shippingAddress.fullName}</div>
+                    </div>
+                    <div class="order-detail-row">
+                        <div class="order-detail-label">Address:</div>
+                        <div class="order-detail-value">
+                            ${order.shippingAddress.address}
+                            ${order.shippingAddress.apartment ? ', ' + order.shippingAddress.apartment : ''}
+                        </div>
+                    </div>
+                    <div class="order-detail-row">
+                        <div class="order-detail-label">City, State, PIN:</div>
+                        <div class="order-detail-value">
+                            ${order.shippingAddress.city}, 
+                            ${order.shippingAddress.state}, 
+                            ${order.shippingAddress.pincode}
+                        </div>
+                    </div>
+                    <div class="order-detail-row">
+                        <div class="order-detail-label">Country:</div>
+                        <div class="order-detail-value">${order.shippingAddress.country}</div>
+                    </div>
+                    <div class="order-detail-row">
+                        <div class="order-detail-label">Phone:</div>
+                        <div class="order-detail-value">${order.shippingAddress.phone}</div>
+                    </div>
+                `;
+                modalBody.appendChild(addressSection);
+            }
+            
+            // Order items section
+            if (order.orderItems && order.orderItems.length > 0) {
+                const itemsSection = document.createElement('div');
+                itemsSection.className = 'order-detail-section';
+                itemsSection.innerHTML = `<h3 class="order-detail-title">Order Items</h3>`;
+                
+                // Create table for order items
+                const itemsTable = document.createElement('table');
+                itemsTable.style.width = '100%';
+                itemsTable.style.borderCollapse = 'collapse';
+                
+                // Create table header
+                const tableHeader = document.createElement('thead');
+                tableHeader.innerHTML = `
+                    <tr>
+                        <th style="text-align: left; padding: 0.5rem; border-bottom: 1px solid #eee;">Product</th>
+                        <th style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #eee;">Price</th>
+                        <th style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #eee;">Quantity</th>
+                        <th style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #eee;">Total</th>
+                    </tr>
+                `;
+                itemsTable.appendChild(tableHeader);
+                
+                // Create table body
+                const tableBody = document.createElement('tbody');
+                
+                // Add rows for each item
+                order.orderItems.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.style.borderBottom = '1px solid #f0f0f0';
+                    
+                    // Product cell
+                    const productCell = document.createElement('td');
+                    productCell.style.padding = '0.75rem 0.5rem';
+                    productCell.style.display = 'flex';
+                    productCell.style.alignItems = 'center';
+                    
+                    // Create product image and name
+                    productCell.innerHTML = `
+                        <div style="width: 40px; height: 40px; margin-right: 0.5rem; border-radius: 4px; overflow: hidden;">
+                            <img src="${item.image}" alt="${item.name}" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        <div>${item.name}</div>
+                    `;
+                    
+                    // Price cell
+                    const priceCell = document.createElement('td');
+                    priceCell.style.padding = '0.75rem 0.5rem';
+                    priceCell.style.textAlign = 'right';
+                    priceCell.textContent = formatCurrency(item.price);
+                    
+                    // Quantity cell
+                    const quantityCell = document.createElement('td');
+                    quantityCell.style.padding = '0.75rem 0.5rem';
+                    quantityCell.style.textAlign = 'right';
+                    quantityCell.textContent = item.quantity;
+                    
+                    // Total cell
+                    const totalCell = document.createElement('td');
+                    totalCell.style.padding = '0.75rem 0.5rem';
+                    totalCell.style.textAlign = 'right';
+                    totalCell.style.fontWeight = '600';
+                    totalCell.textContent = formatCurrency(item.price * item.quantity);
+                    
+                    // Add cells to row
+                    row.appendChild(productCell);
+                    row.appendChild(priceCell);
+                    row.appendChild(quantityCell);
+                    row.appendChild(totalCell);
+                    
+                    // Add row to table
+                    tableBody.appendChild(row);
+                });
+                
+                itemsTable.appendChild(tableBody);
+                itemsSection.appendChild(itemsTable);
+                
+                // Add order summary
+                const orderSummary = document.createElement('div');
+                orderSummary.style.marginTop = '1rem';
+                orderSummary.style.display = 'flex';
+                orderSummary.style.flexDirection = 'column';
+                orderSummary.style.alignItems = 'flex-end';
+                
+                // Calculate or use existing values
+                let subtotal = 0;
+                order.orderItems.forEach(item => {
+                    subtotal += item.price * item.quantity;
+                });
+                
+                const tax = order.tax || (subtotal * 0.05);
+                const total = order.total || (subtotal + tax);
+                
+                orderSummary.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; width: 200px; margin-bottom: 0.5rem;">
+                        <div>Subtotal:</div>
+                        <div>${formatCurrency(subtotal)}</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; width: 200px; margin-bottom: 0.5rem;">
+                        <div>Tax:</div>
+                        <div>${formatCurrency(tax)}</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; width: 200px; margin-bottom: 0.5rem;">
+                        <div>Shipping:</div>
+                        <div>Free</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; width: 200px; font-weight: 600; font-size: 1.1rem; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #eee;">
+                        <div>Total:</div>
+                        <div>${formatCurrency(total)}</div>
+                    </div>
+                `;
+                
+                itemsSection.appendChild(orderSummary);
+                modalBody.appendChild(itemsSection);
+            }
+            
+            // Order tracking section
+            const trackingSection = document.createElement('div');
+            trackingSection.className = 'order-detail-section';
+            trackingSection.innerHTML = `
+                <h3 class="order-detail-title">Order Timeline</h3>
+                <div class="order-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">${orderDate}</div>
+                            <div class="timeline-title">Order Placed</div>
+                            <div class="timeline-description">Your order has been received and is being processed.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon" style="background-color: ${order.orderStatus === 'Processing' || order.orderStatus === 'Shipped' || order.orderStatus === 'Delivered' ? '#d4af37' : '#eee'}"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">${order.processingDate ? new Date(order.processingDate.toDate()).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric'
+                            }) : 'Pending'}</div>
+                            <div class="timeline-title">Processing</div>
+                            <div class="timeline-description">Your order is being prepared for shipping.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon" style="background-color: ${order.orderStatus === 'Shipped' || order.orderStatus === 'Delivered' ? '#d4af37' : '#eee'}"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">${order.shippedDate ? new Date(order.shippedDate.toDate()).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric'
+                            }) : 'Pending'}</div>
+                            <div class="timeline-title">Shipped</div>
+                            <div class="timeline-description">Your order has been shipped and is on its way to you.</div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-icon" style="background-color: ${order.orderStatus === 'Delivered' ? '#d4af37' : '#eee'}"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">${order.deliveredDate ? new Date(order.deliveredDate.toDate()).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric'
+                            }) : 'Pending'}</div>
+                            <div class="timeline-title">Delivered</div>
+                            <div class="timeline-description">Your order has been delivered. Enjoy your new timepiece!</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            modalBody.appendChild(trackingSection);
+            
+            // Scroll to active tab if specified
+            if (activeTab === 'tracking') {
+                setTimeout(() => {
+                    trackingSection.scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+            }
+            
+            // Show the modal
+            orderDetailsModal.style.display = 'block';
+        }
+
+        // Close modal when clicking the X button
+        modalClose.addEventListener('click', () => {
+            orderDetailsModal.style.display = 'none';
+        });
+
+        // Close modal when clicking outside the content
+        window.addEventListener('click', (event) => {
+            if (event.target === orderDetailsModal) {
+                orderDetailsModal.style.display = 'none';
+            }
+        });
+
+        // Mobile Navigation Toggle
+        const mobileNavToggle = document.querySelectorAll('.mobile-nav-toggle');
+        const navMenu = document.querySelector('nav ul');
+        
+        mobileNavToggle.forEach(toggle => {
+            toggle.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+            });
+        });
+        
+        // Update copyright year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+    </script>
+</body>
+</html> 

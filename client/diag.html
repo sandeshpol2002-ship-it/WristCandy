@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WristCandy Diagnostics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .image-test {
+            margin-bottom: 30px;
+        }
+        .image-test img {
+            max-width: 200px;
+            border: 1px solid #ccc;
+        }
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        h2 {
+            margin-top: 30px;
+        }
+        .firebase-test {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f5f5f5;
+            border-radius: 5px;
+        }
+        .result {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .log-section {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        pre {
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>WristCandy Diagnostics</h1>
+    
+    <div id="image-test">
+        <h2>Testing Sample Images</h2>
+        <p>Checking if sample product images load correctly:</p>
+        <div class="image-grid">
+            <div>
+                <h4>Submariner1</h4>
+                <img src="images/watches/submariner1.jpg" alt="Submariner 1" onerror="this.onerror=null; this.src=''; this.alt='Image not found'; this.style.height='100px'; this.style.backgroundColor='#ccc'">
+            </div>
+            <div>
+                <h4>Royal Oak1</h4>
+                <img src="images/watches/royaloak1.jpg" alt="Royal Oak 1" onerror="this.onerror=null; this.src=''; this.alt='Image not found'; this.style.height='100px'; this.style.backgroundColor='#ccc'">
+            </div>
+            <div>
+                <h4>Nautilus1</h4>
+                <img src="images/watches/nautilus1.jpg" alt="Nautilus 1" onerror="this.onerror=null; this.src=''; this.alt='Image not found'; this.style.height='100px'; this.style.backgroundColor='#ccc'">
+            </div>
+            <div>
+                <h4>Speedmaster1</h4>
+                <img src="images/watches/speedmaster1.jpg" alt="Speedmaster 1" onerror="this.onerror=null; this.src=''; this.alt='Image not found'; this.style.height='100px'; this.style.backgroundColor='#ccc'">
+            </div>
+        </div>
+    </div>
+    
+    <h2>Firebase Diagnostics</h2>
+    <div class="firebase-test">
+        <p>Testing Firebase connection and "homeproducts" collection:</p>
+        <div id="firebase-result"></div>
+        <div id="products-list"></div>
+    </div>
+    
+    <h2>Console Logs</h2>
+    <div class="log-section">
+        <pre id="console-logs"></pre>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="config.js"></script>
+    
+    <script>
+        // Redirect console logs to our log section
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        const logs = [];
+        
+        console.log = function() {
+            logs.push(['log', ...arguments]);
+            originalConsoleLog.apply(console, arguments);
+            updateLogs();
+        };
+        
+        console.error = function() {
+            logs.push(['error', ...arguments]);
+            originalConsoleError.apply(console, arguments);
+            updateLogs();
+        };
+        
+        console.warn = function() {
+            logs.push(['warn', ...arguments]);
+            originalConsoleWarn.apply(console, arguments);
+            updateLogs();
+        };
+        
+        function updateLogs() {
+            const logsElement = document.getElementById('console-logs');
+            logsElement.innerHTML = logs.map(log => {
+                const type = log[0];
+                const message = log.slice(1).map(item => {
+                    if (typeof item === 'object') {
+                        try {
+                            return JSON.stringify(item, null, 2);
+                        } catch (e) {
+                            return String(item);
+                        }
+                    }
+                    return String(item);
+                }).join(' ');
+                
+                return `<span class="${type}">[${type}] ${message}</span>`;
+            }).join('\n');
+        }
+        
+        // Initialize Firebase
+        const firebaseConfig = window.WRISTCANDY_CONFIG && window.WRISTCANDY_CONFIG.FIREBASE;
+        if (!firebaseConfig || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
+            throw new Error('Missing Firebase web config. Run npm run build in client or set the Firebase environment variables.');
+        }
+        
+        try {
+            firebase.initializeApp(firebaseConfig);
+            const db = firebase.firestore();
+            const firebaseResultDiv = document.getElementById('firebase-result');
+            const productsListDiv = document.getElementById('products-list');
+            
+            firebaseResultDiv.classList.add('result', 'success');
+            firebaseResultDiv.innerHTML = '<strong>Firebase initialized successfully!</strong>';
+            
+            // Check if we can access the homeproducts collection
+            db.collection("homeproducts").get()
+                .then((querySnapshot) => {
+                    if (querySnapshot.empty) {
+                        productsListDiv.innerHTML = `
+                            <div class="result error">
+                                <strong>No products found in the "homeproducts" collection!</strong>
+                                <p>The collection exists but has no documents. Try running add-test-products.js to add sample products.</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    let html = `
+                        <div class="result success">
+                            <strong>Found ${querySnapshot.size} products in the "homeproducts" collection!</strong>
+                            <ul>
+                    `;
+                    
+                    querySnapshot.forEach((doc) => {
+                        const product = doc.data();
+                        html += `<li>ID: ${doc.id} - Name: ${product.name} - Price: ${product.price}</li>`;
+                    });
+                    
+                    html += `
+                            </ul>
+                        </div>
+                    `;
+                    
+                    productsListDiv.innerHTML = html;
+                })
+                .catch((error) => {
+                    console.error("Error getting documents: ", error);
+                    productsListDiv.innerHTML = `
+                        <div class="result error">
+                            <strong>Error accessing "homeproducts" collection!</strong>
+                            <p>Error: ${error.message}</p>
+                        </div>
+                    `;
+                });
+        } catch (error) {
+            console.error("Error initializing Firebase: ", error);
+            const firebaseResultDiv = document.getElementById('firebase-result');
+            firebaseResultDiv.classList.add('result', 'error');
+            firebaseResultDiv.innerHTML = `
+                <strong>Failed to initialize Firebase!</strong>
+                <p>Error: ${error.message}</p>
+            `;
+        }
+    </script>
+</body>
+</html> 
